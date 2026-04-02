@@ -1,0 +1,129 @@
+<div>
+
+    <!-- Header -->
+    <div class="page-header">
+        <h1 class="page-title">{{pageTitle}}</h1>
+        <button class="btn btn-ghost" ng-click="cancel()">Cancel</button>
+    </div>
+
+    <!-- Routine name -->
+    <div class="form-group">
+        <label class="form-label">Routine Name</label>
+        <input type="text" class="form-input" ng-model="routine.name"
+               placeholder="e.g., Push Day, Leg Blast..." maxlength="60" autofocus>
+    </div>
+
+    <!-- Folder -->
+    <div class="form-group">
+        <label class="form-label">Folder (optional)</label>
+        <input type="text" class="form-input" ng-model="routine.folder"
+               placeholder="e.g., PPL, Upper Lower..." list="folderList">
+        <datalist id="folderList">
+            <option ng-repeat="f in folders" value="{{f}}">
+        </datalist>
+    </div>
+
+    <!-- Exercise list -->
+    <div class="section-title">Exercises ({{routine.exercises.length}})</div>
+
+    <div class="exercise-item" ng-repeat="ex in routine.exercises track by $index">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <div class="exercise-item-name">#{{$index + 1}} {{getExerciseName(ex.exerciseId)}}</div>
+            <div>
+                <button class="btn btn-ghost btn-sm" ng-click="moveExercise($index, -1)" ng-disabled="$first" title="Move up">&uarr;</button>
+                <button class="btn btn-ghost btn-sm" ng-click="moveExercise($index, 1)" ng-disabled="$last" title="Move down">&darr;</button>
+                <button class="btn btn-red btn-sm" ng-click="removeExercise($index)" title="Remove">&times;</button>
+            </div>
+        </div>
+        <div class="exercise-item-detail" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+            <div class="form-group">
+                <label class="form-label">Sets</label>
+                <input type="number" class="form-input" ng-model="ex.targetSets" min="1" max="20">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Reps</label>
+                <input type="number" class="form-input" ng-model="ex.targetReps" min="1" max="100">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Weight</label>
+                <input type="number" class="form-input" ng-model="ex.targetWeight" min="0" placeholder="kg">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Rest (s)</label>
+                <input type="number" class="form-input" ng-model="ex.restTimerSeconds" min="0" max="600" step="15">
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Exercise button -->
+    <button class="btn btn-primary btn-block" ng-click="openExercisePicker()" style="margin-top: 12px;">
+        + Add Exercise
+    </button>
+
+    <div ng-if="routine.exercises.length === 0" class="empty-state" style="margin-top: 16px;">
+        <p>No exercises added yet. Tap "Add Exercise" to begin.</p>
+    </div>
+
+    <!-- Notes -->
+    <div class="form-group" style="margin-top: 20px;">
+        <label class="form-label">Notes (optional)</label>
+        <textarea class="form-input" ng-model="routine.notes"
+                  placeholder="Add notes about this routine..." rows="3"></textarea>
+    </div>
+
+    <!-- Validation error -->
+    <div ng-if="saveError" style="color: #ff4444; margin-bottom: 12px; font-size: 0.9rem;">
+        {{saveError}}
+    </div>
+
+    <!-- Save / Cancel -->
+    <div style="display: flex; gap: 12px; margin-bottom: 40px;">
+        <button class="btn btn-green btn-block" ng-click="saveRoutine()">Save Routine</button>
+        <button class="btn btn-ghost" ng-click="cancel()">Cancel</button>
+    </div>
+
+    <!-- Exercise Picker Modal -->
+    <div class="modal-overlay" ng-if="showExercisePicker" ng-click="closePicker()">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+
+            <div class="modal-header">
+                <h2 class="modal-title">Add Exercise</h2>
+                <button class="modal-close" ng-click="closePicker()">&times;</button>
+            </div>
+
+            <!-- Search -->
+            <div class="search-bar">
+                <input type="search" class="form-input" ng-model="exerciseSearch"
+                       placeholder="Search exercises...">
+            </div>
+
+            <!-- Muscle filter chips -->
+            <div class="filter-chips" style="margin: 12px 0;">
+                <button class="chip"
+                        ng-class="{'active': pickerMuscleFilter === ''}"
+                        ng-click="selectPickerMuscle('')">All</button>
+                <button class="chip"
+                        ng-repeat="muscle in muscleGroups"
+                        ng-class="{'active': pickerMuscleFilter === muscle}"
+                        ng-click="selectPickerMuscle(muscle)">{{muscle | muscleGroup}}</button>
+            </div>
+
+            <!-- Exercise list -->
+            <div style="max-height: 50vh; overflow-y: auto;">
+                <div ng-repeat="exercise in getFilteredExercises() track by exercise.id"
+                     ng-click="addExercise(exercise)"
+                     class="exercise-item" style="cursor: pointer;">
+                    <div class="exercise-item-name">{{exercise.name}}</div>
+                    <div class="exercise-item-detail">
+                        {{exercise.primaryMuscle | muscleGroup}} &middot; {{exercise.equipment}}
+                    </div>
+                </div>
+                <div ng-if="getFilteredExercises().length === 0" class="empty-state">
+                    <p>No exercises match your search.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="nexusFit">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NEXUS FIT</title>
+    <!-- Google Fonts — clean modern font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <span class="logo">NEXUS FIT</span>
+        </div>
+    </header>
+
+    <!-- Main content — AngularJS loads route templates here -->
+    <main class="app-content">
+        <div ng-view class="view-container"></div>
+    </main>
+
+    <!-- Bottom Navigation — 5 tabs like Hevy -->
+    <nav class="bottom-nav" ng-controller="NavController">
+        <a href="#!/dashboard" class="nav-tab" ng-class="{'active': isActive('/dashboard')}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+        </a>
+        <a href="#!/workout/new" class="nav-tab" ng-class="{'active': isActive('/workout')}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            <span>Workout</span>
+        </a>
+        <a href="#!/routines" class="nav-tab" ng-class="{'active': isActive('/routines')}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span>Routines</span>
+        </a>
+        <a href="#!/history" class="nav-tab" ng-class="{'active': isActive('/history')}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>History</span>
+        </a>
+        <a href="#!/profile" class="nav-tab" ng-class="{'active': isActive('/profile')}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <!-- AngularJS + Libraries (local) -->
+    <script src="lib/angular.min.js"></script>
+    <script src="lib/angular-route.min.js"></script>
+    <script src="lib/angular-animate.min.js"></script>
+    <script src="lib/chart.umd.min.js"></script>
+
+    <!-- App Module -->
+    <script src="js/app.js"></script>
+    <!-- Services -->
+    <script src="js/services/storage.service.js"></script>
+    <script src="js/services/exercise.service.js"></script>
+    <script src="js/services/workout.service.js"></script>
+    <script src="js/services/routine.service.js"></script>
+    <script src="js/services/stats.service.js"></script>
+    <script src="js/services/timer.service.js"></script>
+    <script src="js/services/body.service.js"></script>
+    <!-- Filters -->
+    <script src="js/filters/duration.filter.js"></script>
+    <script src="js/filters/time-ago.filter.js"></script>
+    <script src="js/filters/weight.filter.js"></script>
+    <script src="js/filters/muscle-group.filter.js"></script>
+    <!-- Controllers -->
+    <script src="js/controllers/dashboard.controller.js"></script>
+    <script src="js/controllers/workout.controller.js"></script>
+    <script src="js/controllers/log.controller.js"></script>
+    <script src="js/controllers/exercise.controller.js"></script>
+    <script src="js/controllers/routine.controller.js"></script>
+    <script src="js/controllers/history.controller.js"></script>
+    <script src="js/controllers/stats.controller.js"></script>
+    <script src="js/controllers/profile.controller.js"></script>
+    <script src="js/controllers/calendar.controller.js"></script>
+</body>
+</html>

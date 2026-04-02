@@ -1,0 +1,70 @@
+<style>
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-day-name { text-align: center; font-size: 12px; color: var(--text-muted); padding: 8px 0; font-weight: 600; }
+.cal-cell { text-align: center; padding: 10px 4px; border-radius: 8px; cursor: pointer; position: relative; min-height: 44px; font-size: 14px; color: var(--text-secondary); }
+.cal-cell:hover { background: var(--bg-card); }
+.cal-cell.today { color: var(--accent); font-weight: 700; }
+.cal-cell.has-workout::after { content: ''; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.cal-cell.other-month { color: var(--text-muted); opacity: 0.3; }
+.cal-cell.selected { background: var(--accent-bg); color: var(--accent); }
+</style>
+
+<!-- Page Header -->
+<div class="page-header fade-in">
+    <h1 class="page-title">Calendar</h1>
+</div>
+
+<!-- Month Navigation -->
+<div class="card fade-in" style="padding: 16px; margin-bottom: 16px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <button class="btn btn-ghost btn-sm" ng-click="prevMonth()">&larr;</button>
+        <span style="font-weight: 700; font-size: 16px; color: var(--text-primary);">{{ getMonthName() }}</span>
+        <button class="btn btn-ghost btn-sm" ng-click="nextMonth()">&rarr;</button>
+    </div>
+
+    <!-- Day Names -->
+    <div class="cal-grid">
+        <div class="cal-day-name" ng-repeat="name in getDayNames() track by $index">{{ name }}</div>
+    </div>
+
+    <!-- Calendar Grid -->
+    <div class="cal-grid">
+        <div ng-repeat="day in calendarDays track by $index"
+             class="cal-cell"
+             ng-class="{
+                 'today': day.isToday,
+                 'has-workout': day.hasWorkout,
+                 'other-month': !day.isCurrentMonth,
+                 'selected': selectedDay === day
+             }"
+             ng-click="selectDay(day)">
+            {{ day.dayNum }}
+        </div>
+    </div>
+</div>
+
+<!-- Selected Day Detail -->
+<div ng-if="selectedDay" class="card fade-in" style="padding: 16px; margin-bottom: 16px;">
+    <h3 class="section-title" style="margin-bottom: 12px;">
+        {{ selectedDay.date | date:'EEEE, MMM d' }}
+    </h3>
+
+    <!-- No workouts -->
+    <div ng-if="selectedDay.workouts.length === 0" style="text-align: center; padding: 16px 0;">
+        <p class="text-muted" style="margin-bottom: 12px;">No workout on this day</p>
+        <a href="#!/workout/new" class="btn btn-green btn-sm">Log Workout</a>
+    </div>
+
+    <!-- Workout details -->
+    <div ng-repeat="workout in selectedDay.workouts track by workout.id" style="margin-bottom: 12px;">
+        <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">
+            {{ workout.title || 'Workout' }}
+        </div>
+        <div class="text-muted" style="font-size: 13px; margin-bottom: 8px;">
+            {{ workout.duration | duration }} &middot; {{ workout.totalVolume | volume }} kg &middot; {{ workout.totalSets }} sets
+        </div>
+        <div ng-repeat="ex in workout.exercises track by $index" style="font-size: 13px; color: var(--text-secondary); padding: 2px 0;">
+            {{ ex.sets.length }} &times; {{ getExerciseName(ex.exerciseId) }}
+        </div>
+    </div>
+</div>

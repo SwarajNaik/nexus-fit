@@ -1,0 +1,197 @@
+<!-- ==================== START SCREEN ==================== -->
+<div ng-if="!isActiveWorkout">
+
+    <h1 class="page-title">Start Workout</h1>
+
+    <button class="btn btn-green btn-block" ng-click="startEmptyWorkout()"
+            style="margin: 20px 0; padding: 16px; font-size: 1.1rem;">
+        Start Empty Workout
+    </button>
+
+    <h3 style="margin: 24px 0 12px; opacity: 0.7;">Or start from a routine:</h3>
+
+    <div ng-if="routines.length > 0">
+        <div class="routine-card" ng-repeat="routine in routines track by routine.id"
+             style="margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <div class="routine-card-name">{{ routine.name }}</div>
+                    <div class="routine-card-detail">
+                        {{ routine.exercises.length }} exercises
+                        <span ng-repeat="ex in routine.exercises | limitTo:3">
+                            &middot; {{ getExerciseName(ex.exerciseId) }}
+                        </span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-sm" ng-click="startFromRoutine(routine)">
+                    Start
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div ng-if="routines.length === 0" class="empty-state">
+        <p>No routines yet.</p>
+        <a href="#!/routines" class="btn btn-ghost btn-sm">Create a Routine</a>
+    </div>
+
+</div>
+
+
+<!-- ==================== ACTIVE WORKOUT SCREEN ==================== -->
+<div ng-if="isActiveWorkout">
+
+    <!-- Timer bar -->
+    <div class="timer-bar" style="display: flex; align-items: center; justify-content: space-between;
+                padding: 12px 0; margin-bottom: 16px;">
+        <div class="timer-display">{{ formatTime(workoutDuration) }}</div>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn btn-green btn-sm" ng-click="finishWorkout()">Finish</button>
+            <button class="btn btn-link" ng-click="discardWorkout()"
+                    style="color: var(--red); font-size: 0.85rem;">Discard</button>
+        </div>
+    </div>
+
+    <!-- Workout title -->
+    <div class="form-group" style="margin-bottom: 16px;">
+        <input type="text" ng-model="workout.title" class="search-bar"
+               placeholder="Workout title" style="font-size: 1.1rem; font-weight: 700;">
+    </div>
+
+    <!-- Exercise blocks -->
+    <div ng-repeat="exercise in workout.exercises track by $index" class="exercise-block">
+
+        <!-- Exercise header -->
+        <div class="exercise-block-header">
+            <span class="exercise-block-name" style="color: var(--accent);">
+                {{ getExerciseName(exercise.exerciseId) }}
+            </span>
+            <button class="exercise-block-menu" ng-click="removeExercise($index)"
+                    title="Remove exercise">&times;</button>
+        </div>
+
+        <!-- Set table -->
+        <table class="set-table">
+            <thead>
+                <tr>
+                    <th>SET</th>
+                    <th>PREV</th>
+                    <th>KG</th>
+                    <th>REPS</th>
+                    <th style="width: 40px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="set in exercise.sets track by $index">
+                    <!-- Set number / type badge -->
+                    <td>
+                        <span class="set-num" ng-click="toggleSetType($parent.$index, $index)"
+                              ng-class="{warmup: set.type==='warmup', drop: set.type==='drop', failure: set.type==='failure'}">
+                            <span ng-if="set.type === 'normal'">{{ $index + 1 }}</span>
+                            <span ng-if="set.type === 'warmup'">W</span>
+                            <span ng-if="set.type === 'drop'">D</span>
+                            <span ng-if="set.type === 'failure'">F</span>
+                        </span>
+                    </td>
+                    <!-- Previous data -->
+                    <td style="font-size: 0.8rem; opacity: 0.5;">
+                        {{ formatPreviousData(exercise.exerciseId, $index) }}
+                    </td>
+                    <!-- Weight input -->
+                    <td>
+                        <input type="number" ng-model="set.weight" placeholder="0"
+                               min="0" step="0.5" style="width: 60px;">
+                    </td>
+                    <!-- Reps input -->
+                    <td>
+                        <input type="number" ng-model="set.reps" placeholder="0"
+                               min="0" step="1" style="width: 60px;">
+                    </td>
+                    <!-- Complete check -->
+                    <td>
+                        <button class="set-check"
+                                ng-class="{ 'completed': set.completed }"
+                                ng-click="completeSet($parent.$index, $index)">
+                            &#x2713;
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button class="btn btn-link btn-sm" ng-click="addSet($index)"
+                style="margin-top: 6px;">+ Add Set</button>
+    </div>
+
+    <!-- Empty state -->
+    <div ng-if="workout.exercises.length === 0" class="empty-state">
+        <p>No exercises yet. Tap below to add one.</p>
+    </div>
+
+    <!-- Add exercise button -->
+    <button class="btn btn-primary btn-block" ng-click="openExercisePicker()"
+            style="margin: 20px 0 80px;">
+        + Add Exercise
+    </button>
+
+
+    <!-- ==================== EXERCISE PICKER MODAL ==================== -->
+    <div class="modal-overlay" ng-if="showExercisePicker" ng-click="closeExercisePicker()">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+
+            <!-- Header -->
+            <div class="modal-header">
+                <span class="modal-title">Add Exercise</span>
+                <button class="modal-close" ng-click="closeExercisePicker()">&times;</button>
+            </div>
+
+            <!-- Search -->
+            <input type="text" ng-model="exerciseSearch" placeholder="Search exercises..."
+                   class="search-bar" style="margin-bottom: 12px;">
+
+            <!-- Muscle filter chips -->
+            <div class="filter-chips" style="margin-bottom: 12px;">
+                <button class="chip" ng-repeat="m in muscleGroups"
+                        ng-class="{ 'active': filterMuscle === m }"
+                        ng-click="selectMuscleFilter(m)">
+                    {{ m | muscleGroup }}
+                </button>
+            </div>
+
+            <!-- Exercise list -->
+            <div style="max-height: 50vh; overflow-y: auto;">
+                <div class="exercise-item" ng-repeat="ex in getFilteredExercises() track by ex.id"
+                     ng-click="addExercise(ex)" style="cursor: pointer;">
+                    <div class="exercise-item-icon">
+                        {{ ex.name.charAt(0) }}
+                    </div>
+                    <div class="exercise-item-info">
+                        <div class="exercise-item-name">{{ ex.name }}</div>
+                        <div class="exercise-item-detail">
+                            {{ ex.primaryMuscle | muscleGroup }} &middot; {{ ex.equipment }}
+                        </div>
+                    </div>
+                </div>
+
+                <div ng-if="getFilteredExercises().length === 0" class="empty-state">
+                    <p>No exercises found.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ==================== REST TIMER OVERLAY ==================== -->
+    <div class="modal-overlay" ng-if="showRestTimer"
+         style="display: flex; align-items: center; justify-content: center;">
+        <div style="text-align: center;">
+            <div style="font-size: 4rem; font-weight: 700; font-family: monospace; margin-bottom: 16px;">
+                {{ formatTime(restTimerRemaining) }}
+            </div>
+            <div style="font-size: 0.9rem; opacity: 0.6; margin-bottom: 20px;">Rest Timer</div>
+            <button class="btn btn-ghost" ng-click="skipRestTimer()">Skip</button>
+        </div>
+    </div>
+
+</div>

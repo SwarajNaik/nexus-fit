@@ -1,0 +1,84 @@
+<div class="page-header">
+    <h1 class="page-title">Exercises</h1>
+</div>
+
+<!-- Search -->
+<div class="search-bar">
+    <input type="text" ng-model="searchQuery" placeholder="Search exercises...">
+</div>
+
+<!-- Muscle Group Filter Chips -->
+<div class="filter-chips">
+    <button class="chip" ng-class="{'active': selectedMuscle === ''}" ng-click="selectMuscle('')">All</button>
+    <button class="chip" ng-repeat="muscle in muscleGroups" ng-class="{'active': selectedMuscle === muscle}" ng-click="selectMuscle(muscle)">
+        {{muscle | muscleGroup}}
+    </button>
+</div>
+
+<!-- Exercise List -->
+<div ng-repeat="ex in filteredExercises() track by ex.id" class="exercise-item" ng-click="viewExercise(ex)">
+    <div class="exercise-item-icon">{{getEquipmentIcon(ex.equipment)}}</div>
+    <div class="exercise-item-info">
+        <div class="exercise-item-name">{{ex.name}}</div>
+        <div class="exercise-item-detail">{{ex.primaryMuscle | muscleGroup}} &middot; {{ex.equipment}}</div>
+    </div>
+</div>
+
+<!-- Empty State -->
+<div ng-if="filteredExercises().length === 0" class="empty-state">
+    <p>No exercises found.</p>
+    <p>Try a different search or filter.</p>
+</div>
+
+<!-- Create Custom Exercise Button -->
+<button class="btn btn-primary" ng-click="showCreateForm = !showCreateForm" style="width: 100%; margin-top: 16px;">
+    + Create Custom Exercise
+</button>
+
+<!-- Create Form -->
+<div ng-if="showCreateForm" class="modal-overlay" ng-click="showCreateForm = false">
+    <div class="modal-content" ng-click="$event.stopPropagation()">
+        <div class="modal-header">
+            <h2 class="modal-title">New Exercise</h2>
+            <button class="modal-close" ng-click="showCreateForm = false">&times;</button>
+        </div>
+
+        <form ng-submit="createExercise()">
+            <div class="form-group">
+                <label class="form-label">Exercise Name</label>
+                <input type="text" ng-model="newExercise.name" placeholder="e.g. Cable Lateral Raise">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Equipment</label>
+                <select ng-model="newExercise.equipment">
+                    <option value="">Select equipment...</option>
+                    <option ng-repeat="eq in equipmentTypes" value="{{eq}}">{{eq}}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Primary Muscle</label>
+                <select ng-model="newExercise.primaryMuscle">
+                    <option value="">Select muscle group...</option>
+                    <option ng-repeat="m in muscleGroups" value="{{m}}">{{m}}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Type</label>
+                <select ng-model="newExercise.type">
+                    <option value="weight_reps">Weight &amp; Reps</option>
+                    <option value="bodyweight">Bodyweight</option>
+                    <option value="cardio">Cardio</option>
+                    <option value="duration">Duration</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 8px; margin-top: 16px;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Save</button>
+                <button type="button" class="btn btn-ghost" ng-click="showCreateForm = false" style="flex: 1;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>

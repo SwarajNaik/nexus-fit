@@ -1,0 +1,48 @@
+/*
+ * NEXUS FIT — Animations
+ * Simple, clean transitions. No flashy effects.
+ * CSS3: @keyframes, transitions, ngAnimate class hooks
+ */
+
+/* Page transitions via ngAnimate */
+.view-container.ng-enter {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+.view-container.ng-enter-active {
+    opacity: 1;
+}
+.view-container.ng-leave {
+    display: none;
+}
+
+/* Fade in */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn 0.3s ease both; }
+
+/* Modal slide up */
+.modal-content { animation: slideUp 0.25s ease; }
+@keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Spinner */
+.spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ng-repeat animations */
+.repeat-item.ng-enter {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+.repeat-item.ng-enter-active { opacity: 1; }

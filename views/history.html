@@ -1,0 +1,95 @@
+<!-- Page Header -->
+<div class="page-header fade-in">
+    <h1 class="page-title">History</h1>
+    <p class="page-subtitle">{{ filteredWorkouts().length }} workout{{ filteredWorkouts().length !== 1 ? 's' : '' }}</p>
+</div>
+
+<!-- Search & Filters -->
+<div class="fade-in" style="margin-bottom: 16px;">
+    <input type="text"
+           class="search-bar"
+           ng-model="searchQuery"
+           placeholder="Search workouts...">
+</div>
+
+<div class="filter-chips fade-in" style="margin-bottom: 20px;">
+    <button class="chip"
+            ng-class="{'chip-active': filterMuscle === ''}"
+            ng-click="setFilter('')">All</button>
+    <button class="chip"
+            ng-repeat="mg in muscleGroups track by mg"
+            ng-class="{'chip-active': filterMuscle === mg}"
+            ng-click="setFilter(mg)">
+        {{ mg | muscleGroup }}
+    </button>
+</div>
+
+<!-- Empty State -->
+<div ng-if="filteredWorkouts().length === 0" class="empty-state card fade-in">
+    <h3>No workouts found</h3>
+    <p ng-if="searchQuery || filterMuscle">Try adjusting your search or filters.</p>
+    <p ng-if="!searchQuery && !filterMuscle">Start logging workouts to see them here.</p>
+</div>
+
+<!-- Workout Cards -->
+<div ng-repeat="workout in filteredWorkouts() track by workout.id"
+     class="workout-card fade-in"
+     ng-click="toggleExpand(workout)">
+
+    <div class="workout-card-header">
+        <div>
+            <div class="workout-card-title">
+                {{ workout.title || 'Workout' }}
+                <span class="badge-pr" ng-if="hasPRs(workout)">PR</span>
+            </div>
+            <div class="workout-card-date">{{ workout.date | timeAgo }}</div>
+        </div>
+    </div>
+
+    <div class="workout-card-stats">
+        <span>{{ workout.duration | duration }}</span>
+        <span>{{ workout.totalVolume | volume }} kg</span>
+        <span>{{ workout.totalSets }} sets</span>
+    </div>
+
+    <!-- Compact exercise list -->
+    <div class="workout-card-exercises" ng-if="!workout.expanded">
+        {{ getExerciseSummary(workout) }}
+    </div>
+
+    <!-- Expanded exercise detail -->
+    <div ng-if="workout.expanded" style="margin-top: 12px;">
+        <div ng-repeat="ex in workout.exercises track by $index"
+             style="margin-bottom: 10px; padding: 10px; background: var(--bg-primary); border-radius: 8px;">
+            <div style="font-weight: 600; margin-bottom: 6px; color: var(--text-primary);">
+                {{ getExerciseName(ex.exerciseId) }}
+            </div>
+            <div ng-repeat="set in ex.sets track by $index"
+                 style="font-size: 13px; color: var(--text-secondary); padding: 2px 0;">
+                <span class="text-muted">Set {{ set.setNumber || $index + 1 }}:</span>
+                {{ set.weight }} kg x {{ set.reps }}
+                <span ng-if="set.completed" class="text-green" style="font-size: 11px;">Done</span>
+                <span class="badge-pr" ng-if="set.isPersonalRecord" style="font-size: 10px;">PR</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Muscle Tags -->
+    <div class="workout-card-tags" ng-if="(workout.muscleGroups || []).length > 0">
+        <span ng-repeat="muscle in workout.muscleGroups track by $index"
+              class="tag"
+              ng-class="muscle | muscleGroupClass">
+            {{ muscle | muscleGroup }}
+        </span>
+    </div>
+
+    <!-- Action Buttons -->
+    <div ng-if="workout.expanded" style="display: flex; gap: 8px; margin-top: 12px;">
+        <button class="btn btn-primary btn-sm" ng-click="repeatWorkout(workout); $event.stopPropagation();">
+            Repeat
+        </button>
+        <button class="btn btn-red btn-sm" ng-click="deleteWorkout(workout, $event)">
+            Delete
+        </button>
+    </div>
+</div>

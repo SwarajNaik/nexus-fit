@@ -1,0 +1,146 @@
+/*
+ * NEXUS FIT — Main Stylesheet
+ * Clean, modern dark theme inspired by the Hevy workout app.
+ *
+ * CSS3 Concepts: Custom Properties, Flexbox, Grid, Media Queries,
+ * backdrop-filter, transitions, clamp(), calc()
+ */
+
+/* === CSS VARIABLES === */
+:root {
+    --bg-primary: #0D0D0F;
+    --bg-secondary: #1C1C1E;
+    --bg-card: #2C2C2E;
+    --bg-card-hover: #3A3A3C;
+    --bg-input: #1C1C1E;
+    --accent: #4A90D9;
+    --accent-light: #5BA0E9;
+    --accent-bg: rgba(74, 144, 217, 0.15);
+    --green: #34C759;
+    --green-bg: rgba(52, 199, 89, 0.15);
+    --red: #FF3B30;
+    --red-bg: rgba(255, 59, 48, 0.15);
+    --orange: #FF9500;
+    --yellow: #FFD60A;
+    --text-primary: #FFFFFF;
+    --text-secondary: #8E8E93;
+    --text-muted: #636366;
+    --border: #38383A;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --transition: 0.2s ease;
+}
+
+/* === RESET === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: var(--accent); text-decoration: none; }
+img, svg { display: block; max-width: 100%; }
+
+body {
+    font-family: var(--font);
+    font-size: 15px;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* === HEADER === */
+.app-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 52px;
+    background: rgba(13, 13, 15, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.header-content { padding: 0 16px; }
+.logo {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--text-primary);
+}
+
+/* === MAIN CONTENT === */
+.app-content {
+    padding-top: 52px;
+    padding-bottom: 84px;
+    min-height: 100vh;
+}
+.view-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+/* === BOTTOM NAV (Hevy style) === */
+.bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 84px;
+    background: rgba(28, 28, 30, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    padding-top: 8px;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+    z-index: 100;
+}
+.nav-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 4px 12px;
+    transition: color var(--transition);
+    -webkit-tap-highlight-color: transparent;
+}
+.nav-tab svg { width: 24px; height: 24px; }
+.nav-tab.active { color: var(--accent); }
+
+/* === RESPONSIVE === */
+@media (min-width: 768px) {
+    .view-container { max-width: 700px; padding: 20px 24px; }
+}
+@media (min-width: 1024px) {
+    .view-container { max-width: 800px; }
+}
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::selection { background: rgba(74, 144, 217, 0.3); }
+
+/* === UTILITIES === */
+.text-center { text-align: center; }
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+.text-accent { color: var(--accent); }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }

@@ -1,0 +1,105 @@
+<div class="page-header">
+    <button class="btn btn-link" ng-click="goBack()">&larr; Exercises</button>
+    <h1 class="page-title" ng-if="exercise">{{exercise.name}}</h1>
+</div>
+
+<!-- Exercise Not Found -->
+<div ng-if="!exercise" class="empty-state">
+    <p>Exercise not found.</p>
+    <button class="btn btn-primary" ng-click="goBack()">Back to Exercises</button>
+</div>
+
+<div ng-if="exercise">
+
+    <!-- Info Section -->
+    <div class="card" style="margin-bottom: 16px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+            <span class="tag">{{exercise.equipment}}</span>
+            <span class="tag">{{exercise.type}}</span>
+            <span class="tag" ng-if="exercise.category">{{exercise.category}}</span>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+            <span class="section-title" style="font-size: 0.75rem;">Primary Muscle</span>
+            <div><span class="tag active">{{exercise.primaryMuscle | muscleGroup}}</span></div>
+        </div>
+
+        <div ng-if="exercise.secondaryMuscles.length > 0">
+            <span class="section-title" style="font-size: 0.75rem;">Secondary Muscles</span>
+            <div>
+                <span class="tag" ng-repeat="m in exercise.secondaryMuscles">{{m | muscleGroup}}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="card" ng-if="exercise.instructions.length > 0" style="margin-bottom: 16px;">
+        <h3 class="section-title">Instructions</h3>
+        <ol style="margin: 0; padding-left: 20px;">
+            <li ng-repeat="step in exercise.instructions" style="margin-bottom: 6px;">{{step}}</li>
+        </ol>
+    </div>
+
+    <!-- Performance Chart -->
+    <div ng-if="history.length > 0">
+        <div class="card" style="margin-bottom: 16px;">
+            <h3 class="section-title">Performance</h3>
+            <canvas id="progressChart" style="width: 100%; height: 200px;"></canvas>
+        </div>
+
+        <!-- Personal Records -->
+        <div ng-if="records" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+            <div class="stat-card">
+                <div class="stat-label">Best Weight</div>
+                <div class="stat-value" ng-if="records.weight">{{records.weight.value}} kg</div>
+                <div class="stat-value" ng-if="!records.weight">&mdash;</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Best Volume</div>
+                <div class="stat-value" ng-if="records.volume">{{records.volume.value}} kg</div>
+                <div class="stat-value" ng-if="!records.volume">&mdash;</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Most Reps</div>
+                <div class="stat-value" ng-if="records.reps">{{records.reps.value}}</div>
+                <div class="stat-value" ng-if="!records.reps">&mdash;</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Est. 1RM</div>
+                <div class="stat-value" ng-if="records.estimated1RM">{{records.estimated1RM.value}} kg</div>
+                <div class="stat-value" ng-if="!records.estimated1RM">&mdash;</div>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="card" style="margin-bottom: 16px;">
+            <h3 class="section-title">History</h3>
+            <div ng-repeat="entry in history track by $index" style="margin-bottom: 16px;">
+                <div style="font-weight: 600; margin-bottom: 6px;">{{entry.date | date:'MMM d, y'}}</div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left; padding: 4px 8px;">Set</th>
+                            <th style="text-align: right; padding: 4px 8px;">Weight</th>
+                            <th style="text-align: right; padding: 4px 8px;">Reps</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="set in entry.sets track by $index">
+                            <td style="padding: 4px 8px;">{{$index + 1}}</td>
+                            <td style="text-align: right; padding: 4px 8px;">{{set.weight || 0}} kg</td>
+                            <td style="text-align: right; padding: 4px 8px;">{{set.reps || 0}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- No History -->
+    <div ng-if="history.length === 0" class="empty-state">
+        <p>No workout data yet.</p>
+        <p>Start a workout with this exercise to track your progress.</p>
+    </div>
+
+</div>

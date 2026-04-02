@@ -1,0 +1,63 @@
+<div>
+
+    <!-- Header -->
+    <div class="page-header">
+        <h1 class="page-title">Routines</h1>
+        <button class="btn btn-primary" ng-click="createNew()">+ Create New</button>
+    </div>
+
+    <!-- Folder filter chips -->
+    <div class="filter-chips" ng-show="folders.length > 0">
+        <button class="chip"
+                ng-class="{'active': selectedFolder === ''}"
+                ng-click="selectFolder('')">All</button>
+        <button class="chip"
+                ng-repeat="folder in folders"
+                ng-class="{'active': selectedFolder === folder}"
+                ng-click="selectFolder(folder)">{{folder}}</button>
+    </div>
+
+    <!-- Routine cards -->
+    <div ng-show="filteredRoutines().length > 0">
+        <div class="routine-card" ng-repeat="routine in filteredRoutines() track by routine.id"
+             ng-click="editRoutine(routine)">
+
+            <div class="routine-card-name">
+                {{routine.name}}
+                <span class="tag" ng-if="routine.folder">{{routine.folder}}</span>
+            </div>
+
+            <div class="routine-card-detail">
+                {{routine.exercises.length}} exercise{{routine.exercises.length !== 1 ? 's' : ''}}
+                <span ng-if="routine.exercises.length > 0"> &mdash;
+                    <span ng-repeat="ex in routine.exercises | limitTo:3">{{getExerciseName(ex.exerciseId)}}{{$last ? '' : ', '}}</span>
+                    <span ng-if="routine.exercises.length > 3"> +{{routine.exercises.length - 3}} more</span>
+                </span>
+            </div>
+
+            <div class="routine-card-detail">
+                <span ng-if="routine.lastUsed">Last used {{routine.lastUsed | timeAgo}}</span>
+                <span ng-if="!routine.lastUsed">Never used</span>
+            </div>
+
+            <div class="routine-card-actions">
+                <button class="btn btn-green btn-sm" ng-click="startRoutine(routine, $event)">Start</button>
+                <button class="btn btn-ghost btn-sm" ng-click="editRoutine(routine); $event.stopPropagation()">Edit</button>
+                <button class="btn btn-red btn-sm" ng-click="deleteRoutine(routine, $event)">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty: filter has no results -->
+    <div class="empty-state" ng-show="filteredRoutines().length === 0 && routines.length > 0">
+        <p>No routines in this folder.</p>
+        <button class="btn btn-ghost" ng-click="selectFolder('')">Show All</button>
+    </div>
+
+    <!-- Empty: no routines at all -->
+    <div class="empty-state" ng-show="routines.length === 0">
+        <p>No routines yet. Create your first one!</p>
+        <button class="btn btn-primary" ng-click="createNew()">Create Routine</button>
+    </div>
+
+</div>

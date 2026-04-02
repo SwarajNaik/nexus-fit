@@ -1,0 +1,76 @@
+<!-- Welcome Section -->
+<div class="page-header fade-in">
+    <h1 class="page-title">Welcome back, {{ userName }}</h1>
+    <p class="page-subtitle">{{ currentDate }}</p>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid fade-in" style="margin-bottom: 20px;">
+    <div class="stat-card">
+        <div class="stat-label">Total Workouts</div>
+        <div class="stat-value">{{ totalWorkouts }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Current Streak</div>
+        <div class="stat-value">{{ currentStreak }} <span class="stat-unit">\ud83d\udd25</span></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Week Volume</div>
+        <div class="stat-value">{{ weekVolume | volume }} <span class="stat-unit">kg</span></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">This Week</div>
+        <div class="stat-value">{{ workoutsThisWeek }}<span class="stat-unit">/{{ weeklyGoal }}</span></div>
+    </div>
+</div>
+
+<!-- Recent Workouts -->
+<div class="fade-in" style="margin-bottom: 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+        <h2 class="section-title" style="margin-bottom: 0;">Recent Workouts</h2>
+        <button class="btn-link" ng-click="goToHistory()" ng-if="recentWorkouts.length > 0">See All</button>
+    </div>
+
+    <!-- Empty state -->
+    <div ng-if="recentWorkouts.length === 0" class="empty-state card">
+        <h3>No workouts yet</h3>
+        <p>Start tracking your progress today.</p>
+        <button class="btn btn-green" ng-click="startWorkout()">Start Your First Workout</button>
+    </div>
+
+    <!-- Workout list -->
+    <div ng-repeat="workout in recentWorkouts track by workout.id"
+         class="workout-card"
+         ng-click="goToHistory()">
+
+        <div class="workout-card-header">
+            <div>
+                <div class="workout-card-title">{{ workout.title || 'Workout' }}</div>
+                <div class="workout-card-date">{{ workout.date | timeAgo }}</div>
+            </div>
+        </div>
+
+        <div class="workout-card-stats">
+            <span>{{ workout.duration | duration }}</span>
+            <span>{{ workout.totalVolume | volume }} kg</span>
+            <span>{{ workout.totalSets }} sets</span>
+        </div>
+
+        <div class="workout-card-exercises">{{ getExerciseSummary(workout) }}</div>
+
+        <div class="workout-card-tags" ng-if="getMuscleGroups(workout).length > 0">
+            <span ng-repeat="muscle in getMuscleGroups(workout) track by $index"
+                  class="tag"
+                  ng-class="muscle | muscleGroupClass">
+                {{ muscle | muscleGroup }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Start Workout Button -->
+<div class="fade-in" style="margin-bottom: 32px;">
+    <button class="btn btn-green btn-block" style="padding: 14px;" ng-click="startWorkout()">
+        Start Workout
+    </button>
+</div>

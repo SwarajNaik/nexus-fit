@@ -1,0 +1,101 @@
+<!-- Profile Header -->
+<div class="fade-in" style="text-align: center; padding: 24px 0;">
+    <!-- Avatar -->
+    <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 28px; font-weight: 700; color: #fff;">
+        {{ getInitials() }}
+    </div>
+    <h1 class="page-title" style="margin-bottom: 4px;">{{ profile.name || 'Nexus User' }}</h1>
+    <p class="text-muted" style="font-size: 13px;">Member since {{ profile.joinDate || 'today' }}</p>
+</div>
+
+<!-- Stats Row -->
+<div class="stats-grid fade-in" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-label">Workouts</div>
+        <div class="stat-value">{{ totalWorkouts }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Streak</div>
+        <div class="stat-value">{{ currentStreak }} <span class="stat-unit">wk</span></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Volume</div>
+        <div class="stat-value">{{ totalVolume | volume }} <span class="stat-unit">kg</span></div>
+    </div>
+</div>
+
+<!-- Body Measurements -->
+<div class="fade-in" style="margin-bottom: 24px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <h2 class="section-title" style="margin-bottom: 0;">Body Measurements</h2>
+        <button class="btn btn-primary btn-sm" ng-click="showMeasurementForm = !showMeasurementForm">
+            {{ showMeasurementForm ? 'Cancel' : 'Add' }}
+        </button>
+    </div>
+
+    <!-- Latest Reading -->
+    <div ng-if="latestMeasurement" class="card" style="padding: 14px 16px; margin-bottom: 12px;">
+        <div class="text-muted" style="font-size: 12px; margin-bottom: 6px;">Latest Reading</div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+            <div ng-if="latestMeasurement.weight">
+                <span class="text-muted">Weight:</span>
+                <span style="font-weight: 600;">{{ latestMeasurement.weight }} kg</span>
+            </div>
+            <div ng-if="latestMeasurement.bodyFat">
+                <span class="text-muted">Body Fat:</span>
+                <span style="font-weight: 600;">{{ latestMeasurement.bodyFat }}%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Measurement Form -->
+    <div ng-if="showMeasurementForm" class="card" style="padding: 16px; margin-bottom: 12px;">
+        <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" ng-model="newMeasurement.date" style="width: 100%; padding: 10px 12px; border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border);">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+                <label class="form-label">Weight (kg)</label>
+                <input type="number" ng-model="newMeasurement.weight" step="0.1" placeholder="0.0" style="width: 100%; padding: 10px 12px; border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border);">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Body Fat %</label>
+                <input type="number" ng-model="newMeasurement.bodyFat" step="0.1" placeholder="0.0" style="width: 100%; padding: 10px 12px; border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border);">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Chest (cm)</label>
+                <input type="number" ng-model="newMeasurement.chest" step="0.1" placeholder="0.0" style="width: 100%; padding: 10px 12px; border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border);">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Waist (cm)</label>
+                <input type="number" ng-model="newMeasurement.waist" step="0.1" placeholder="0.0" style="width: 100%; padding: 10px 12px; border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border);">
+            </div>
+        </div>
+        <button class="btn btn-green btn-block" style="margin-top: 12px;" ng-click="addMeasurement()">Save Measurement</button>
+    </div>
+
+    <!-- Measurement History -->
+    <div ng-repeat="m in measurements track by m.id" class="card" style="padding: 12px 16px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <div style="font-weight: 600; font-size: 14px; color: var(--text-primary);">
+                {{ m.weight ? m.weight + ' kg' : '' }}
+                <span ng-if="m.bodyFat" class="text-muted" style="font-weight: 400;"> / {{ m.bodyFat }}%</span>
+            </div>
+            <div class="text-muted" style="font-size: 12px;">{{ m.date | timeAgo }}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" ng-click="deleteMeasurement(m.id)" style="color: var(--red);">
+            Delete
+        </button>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="fade-in" style="margin-bottom: 32px;">
+    <h2 class="section-title">Quick Links</h2>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button class="btn btn-ghost btn-block" style="text-align: left; padding: 14px 16px;" ng-click="goTo('/settings')">Settings</button>
+        <button class="btn btn-ghost btn-block" style="text-align: left; padding: 14px 16px;" ng-click="goTo('/calendar')">Calendar</button>
+        <button class="btn btn-ghost btn-block" style="text-align: left; padding: 14px 16px;" ng-click="goTo('/exercises')">Exercises</button>
+    </div>
+</div>
